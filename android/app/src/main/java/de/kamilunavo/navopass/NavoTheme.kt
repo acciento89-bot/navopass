@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -59,20 +60,7 @@ fun NavoPassTheme(content: @Composable () -> Unit) {
 @Composable
 fun NavoBackground(content: @Composable BoxScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        scheme.primary.copy(alpha = 0.12f),
-                        scheme.background,
-                        scheme.secondary.copy(alpha = 0.07f)
-                    )
-                )
-            ),
-        content = content
-    )
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), content = content)
 }
 
 @Composable
@@ -83,8 +71,8 @@ fun NavoCard(
 ) {
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f), RoundedCornerShape(22.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.8f), RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(4.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.8f), RoundedCornerShape(4.dp))
             .padding(padding),
         content = content
     )
@@ -93,8 +81,8 @@ fun NavoCard(
 @Composable
 fun PageHeader(eyebrow: String, title: String, subtitle: String, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text(eyebrow.uppercase(), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-        Text(title, color = MaterialTheme.colorScheme.onBackground, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
-        Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(eyebrow.uppercase(), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, letterSpacing = 1.2.sp)
+        Text(title, color = MaterialTheme.colorScheme.onBackground, fontSize = 30.sp, lineHeight = 36.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }

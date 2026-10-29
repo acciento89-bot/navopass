@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,7 +216,7 @@ private fun LoginScreen(state: NavoState, model: NavoViewModel) {
         state.error?.let { ErrorCard(it, Modifier.padding(top = 14.dp)) }
         Button(
             onClick = { model.signIn(email, password) }, enabled = email.isNotBlank() && password.isNotBlank() && !state.loading,
-            modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 14.dp), shape = RoundedCornerShape(17.dp)
+            modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 14.dp), shape = RoundedCornerShape(4.dp)
         ) { if (state.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text(tr("Anmelden", "Sign in"), fontWeight = FontWeight.Bold) }
         TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://navopass.de/register"))) }) {
             Text(tr("Konto auf navopass.de erstellen", "Create an account on navopass.de"), fontWeight = FontWeight.SemiBold)
@@ -267,10 +268,9 @@ private fun PassesScreen(state: NavoState, model: NavoViewModel, openAsset: (Str
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SummaryTile(state.assets.count { it.archivedAt == null }, tr("Aktiv", "Active"), Modifier.weight(1f))
-                SummaryTile(state.assets.count { it.favorite && it.archivedAt == null }, tr("Favoriten", "Favourites"), Modifier.weight(1f))
-                SummaryTile(state.assets.count { it.visibility != "PRIVATE" && it.archivedAt == null }, tr("Geteilt", "Shared"), Modifier.weight(1f))
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(14.dp)) {
+                Text(tr("PASSVERZEICHNIS", "PASS INDEX"), color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, letterSpacing = 1.sp)
+                Text(tr("${state.assets.count { it.archivedAt == null }} aktiv · ${state.assets.count { it.favorite && it.archivedAt == null }} Favoriten · ${state.assets.count { it.visibility != "PRIVATE" && it.archivedAt == null }} geteilt", "${state.assets.count { it.archivedAt == null }} active · ${state.assets.count { it.favorite && it.archivedAt == null }} favourites · ${state.assets.count { it.visibility != "PRIVATE" && it.archivedAt == null }} shared"), color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
         item {
@@ -286,7 +286,7 @@ private fun PassesScreen(state: NavoState, model: NavoViewModel, openAsset: (Str
         }
         items(visible, key = { it.id }) { asset -> AssetCard(asset, openAsset) }
         item {
-            Button(newAsset, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(17.dp)) {
+            Button(newAsset, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(4.dp)) {
                 Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(tr("Neuer Pass", "New pass"), fontWeight = FontWeight.Bold)
             }
         }
@@ -296,19 +296,21 @@ private fun PassesScreen(state: NavoState, model: NavoViewModel, openAsset: (Str
 @Composable
 private fun AssetCard(asset: Asset, open: (String) -> Unit) {
     NavoCard(Modifier.fillMaxWidth().clickable { open(asset.id) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FeatureIcon(if (asset.favorite) Icons.Default.Favorite else Icons.Default.Inventory2)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(asset.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(listOfNotNull(asset.manufacturer, asset.model).joinToString(" · ").ifBlank { asset.category }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 1)
-            }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Description, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            Text(asset.category.uppercase(), Modifier.weight(1f).padding(horizontal = 10.dp), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+            if (asset.favorite) Icon(Icons.Default.Favorite, tr("Favorit", "Favourite"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(Modifier.fillMaxWidth().padding(top = 15.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MetaPill(Icons.Default.CalendarMonth, asset.nextServiceDate ?: tr("Nicht geplant", "Not planned"), Modifier.weight(1f))
-            MetaPill(Icons.Default.Security, asset.visibility.lowercase().replaceFirstChar { it.uppercase() }, Modifier.weight(1f))
+        Text(asset.name, fontSize = 23.sp, lineHeight = 29.sp, modifier = Modifier.padding(top = 12.dp))
+        Text(listOfNotNull(asset.manufacturer, asset.model).joinToString(" · ").ifBlank { asset.category }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 3.dp))
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(2.dp)).padding(12.dp)) {
+            Text(tr("SERVICE", "SERVICE"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 1.sp)
+            Text(asset.nextServiceDate ?: tr("Nicht geplant", "Not planned"), fontSize = 17.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(tr("SICHTBARKEIT", "VISIBILITY"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 1.sp, modifier = Modifier.padding(top = 10.dp))
+            Text(asset.visibility.lowercase().replaceFirstChar { it.uppercase() }, fontSize = 15.sp)
         }
-        asset.location?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp)) }
+        asset.location?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)) }
     }
 }
 
@@ -411,7 +413,7 @@ private fun ScannerScreen(onPublicId: (String) -> Unit) {
                 .onFailure {
                     error = tr("Der Scanner ist auf diesem Gerät nicht verfügbar.", "The scanner is not available on this device.")
                 }
-        }, Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(17.dp)) {
+        }, Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(4.dp)) {
             Icon(Icons.Default.QrCode2, null)
             Spacer(Modifier.width(9.dp))
             Text(tr("Scan starten", "Start scan"), fontWeight = FontWeight.Bold)
@@ -502,7 +504,7 @@ private fun NewAssetScreen(model: NavoViewModel, onBack: () -> Unit) {
                 FormField(service, { service = it }, tr("Nächster Service (JJJJ-MM-TT)", "Next service (YYYY-MM-DD)"))
                 FormField(notes, { notes = it }, tr("Notizen", "Notes"))
             }
-            Button(onClick = { model.createAsset(AssetDraft(name, category.ifBlank { "Other" }, manufacturer, assetModel, serialNumber = serial, warrantyUntil = warranty, nextServiceDate = service, location = location, notes = notes)) { if (it != null) onBack() } }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(70.dp).padding(top = 16.dp), shape = RoundedCornerShape(17.dp)) { Text(tr("Pass erstellen", "Create pass"), fontWeight = FontWeight.Bold) }
+            Button(onClick = { model.createAsset(AssetDraft(name, category.ifBlank { "Other" }, manufacturer, assetModel, serialNumber = serial, warrantyUntil = warranty, nextServiceDate = service, location = location, notes = notes)) { if (it != null) onBack() } }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(70.dp).padding(top = 16.dp), shape = RoundedCornerShape(4.dp)) { Text(tr("Pass erstellen", "Create pass"), fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -541,7 +543,7 @@ private fun DeleteAccountScreen(state: NavoState, model: NavoViewModel, onBack: 
                 OutlinedTextField(confirmation, { confirmation = it }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text(tr("LÖSCHEN eingeben", "Type DELETE to confirm")) }, singleLine = true)
             }
             state.error?.let { ErrorCard(it, Modifier.padding(top = 12.dp)) }
-            Button(onClick = { confirm = true }, enabled = password.isNotBlank() && valid && !state.loading, modifier = Modifier.fillMaxWidth().height(70.dp).padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), shape = RoundedCornerShape(17.dp)) { Text(tr("Konto dauerhaft löschen", "Delete account permanently"), fontWeight = FontWeight.Bold) }
+            Button(onClick = { confirm = true }, enabled = password.isNotBlank() && valid && !state.loading, modifier = Modifier.fillMaxWidth().height(70.dp).padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), shape = RoundedCornerShape(4.dp)) { Text(tr("Konto dauerhaft löschen", "Delete account permanently"), fontWeight = FontWeight.Bold) }
         }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(tr("Konto dauerhaft löschen?", "Delete account permanently?")) }, text = { Text(tr("Dies kann nicht rückgängig gemacht werden.", "This cannot be undone.")) }, confirmButton = { TextButton(onClick = { confirm = false; model.deleteAccount(password, confirmation) {} }) { Text(tr("Löschen", "Delete"), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Abbrechen", "Cancel")) } })
@@ -576,7 +578,7 @@ private fun ScreenWithTopBar(title: String, back: () -> Unit, content: @Composab
 @Composable private fun SectionTitle(title: String, count: Int?) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); count?.let { Text(it.toString(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) } }
 @Composable private fun DetailRow(label: String, value: String) { Text(label.uppercase(), fontSize = 10.sp, letterSpacing = 0.8.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp)); Text(value, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 2.dp, bottom = 7.dp)) }
 @Composable private fun FormField(value: String, change: (String) -> Unit, label: String, required: Boolean = false) = OutlinedTextField(value, change, Modifier.fillMaxWidth().padding(bottom = 11.dp), label = { Text(label + if (required) " *" else "") }, singleLine = true)
-@Composable private fun MenuRow(icon: ImageVector, title: String, subtitle: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).clickable(onClick = click).padding(10.dp), verticalAlignment = Alignment.CenterVertically) { FeatureIcon(icon); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(title, fontWeight = FontWeight.SemiBold); Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+@Composable private fun MenuRow(icon: ImageVector, title: String, subtitle: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).clickable(onClick = click).padding(10.dp), verticalAlignment = Alignment.CenterVertically) { FeatureIcon(icon); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(title, fontWeight = FontWeight.SemiBold); Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
 
 private fun daysUntil(value: String?): Long = try { ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(value?.take(10))) } catch (_: Exception) { Long.MAX_VALUE }
 private fun dueLabel(value: String?): String { val days = daysUntil(value); return when { days == Long.MAX_VALUE -> tr("Nicht geplant", "Not planned"); days < 0 -> tr("${-days} T. überfällig", "${-days} d overdue"); days == 0L -> tr("Heute", "Today"); days == 1L -> tr("Morgen", "Tomorrow"); else -> tr("In $days Tagen", "In $days days") } }
