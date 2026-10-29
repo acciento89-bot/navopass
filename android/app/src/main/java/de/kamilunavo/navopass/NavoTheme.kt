@@ -54,13 +54,12 @@ private val DarkColors = darkColorScheme(
 
 @Composable
 fun NavoPassTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, typography = brandedTypography(), shapes = Shapes(small = RoundedCornerShape(4.dp), medium = RoundedCornerShape(4.dp), large = RoundedCornerShape(8.dp)), content = content)
 }
 
 @Composable
 fun NavoBackground(content: @Composable BoxScope.() -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), content = content)
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), content = content)
 }
 
 @Composable
