@@ -53,7 +53,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -187,12 +186,10 @@ private fun LoginScreen(state: NavoState, model: NavoViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(14.dp))
-        Box(
-            Modifier.size(88.dp).background(
-                androidx.compose.ui.graphics.Brush.linearGradient(listOf(NavoBlue, NavoBlueDeep)),
-                RoundedCornerShape(27.dp)
-            ), contentAlignment = Alignment.Center
-        ) { Icon(Icons.Default.Shield, null, tint = Color.White, modifier = Modifier.size(48.dp)) }
+        Box(Modifier.size(72.dp, 96.dp).background(NavoBlueDeep, RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.CenterStart).size(7.dp, 96.dp).background(NavoBlue))
+            Icon(Icons.Default.Description, null, tint = Color.White, modifier = Modifier.size(44.dp))
+        }
         Text("NavoPass", fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
         Text(
             tr("Deine digitalen Pässe. Sicher verfügbar, wo du sie brauchst.", "Your digital passes. Securely available wherever you need them."),
