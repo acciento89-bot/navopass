@@ -1,3 +1,4 @@
+import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavoPassContactForm } from "@/components/navopass-contact-form";
@@ -30,7 +31,7 @@ export default async function ImprintPage() {
 
           <section>
             <h2>Kontakt</h2>
-            <p>E-Mail: <a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a></p>
+            <p>E-Mail: <a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a><br />Telefon: <a href={BUSINESS_CONTACT_PHONE.href}>{BUSINESS_CONTACT_PHONE.display}</a></p>
             <div className={styles.methods}>
               <div className={styles.method}><span>Direkter Kontakt</span><a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a></div>
               <div className={styles.method}><span>Weitere elektronische Kontaktmöglichkeit</span><b>Kontaktformular unten</b></div>
@@ -63,7 +64,7 @@ export default async function ImprintPage() {
             <Link href="/preise">Preise</Link>
             <Link href="/kontakt">Kontakt</Link>
           </nav>
-          <p className={styles.meta}>Stand: 31. August 2026</p>
+          <p className={styles.meta}>Stand: 25. Dezember 2026</p>
         </article>
       </main>
     </PublicShell>
