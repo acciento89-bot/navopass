@@ -9,7 +9,7 @@ import { PAID_TERMS_VERSION } from "@/lib/legal";
 import type { Plan } from "@/lib/plan-config";
 import { getLocale } from "@/lib/i18n";
 import { webCheckoutGate } from "@/lib/web-checkout-gate";
-import { verifyMailTransport } from "@/lib/mailer";
+import { createContractSmtpTransport } from "@/lib/contract-notice-mail";
 import { appUrl, getStripe, validateStripePrice, type BillingInterval } from "@/lib/stripe";
 
 function value(formData: FormData, key: string) {
@@ -49,6 +49,10 @@ async function createPortalUrl(customerId: string) {
     locale: "de",
   });
   return session.url;
+}
+
+async function verifyMailTransport() {
+  try { const transport=createContractSmtpTransport(); return {ok:Boolean(transport && await transport.verify())}; } catch {return {ok:false};}
 }
 
 export async function createCheckoutAction(formData: FormData) {

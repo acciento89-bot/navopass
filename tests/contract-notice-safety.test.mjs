@@ -20,7 +20,11 @@ test("durable mail and operator notification are pending independently", async (
   assert.match(msgs.confirmation.text,/earliest possible/i);
   assert.doesNotMatch(msgs.operator.text,/fixture@example.invalid|Fixture reason|Fixture Name/);
   const updated=[]; const sends=[];
-  const db={query:async(sql,values)=>{ if(sql.startsWith("SELECT"))return{rows:[row]}; updated.push(sql);return{rows:[]}; }};
+  const db={query:async(sql,values)=>{
+    if(sql.startsWith("SELECT"))return{rows:[row]};
+    if(sql.includes("RETURNING *")){ if(sql.includes("final_claim_token"))return{rows:[]};return{rows:[row]};}
+    updated.push(sql);return{rows:[]};
+  }};
   await deliverPendingNotice(db,"cancellation",row.id,async msg=>{sends.push(msg.to);if(msg.to===row.email)throw Error("sink failure")},"operator@example.invalid");
   assert.deepEqual(sends,["fixture@example.invalid","operator@example.invalid"]);
   assert.ok(updated.some(sql=>sql.includes("support_notified_at")));

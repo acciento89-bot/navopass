@@ -1,3 +1,4 @@
+import { noticeRequestFields } from "@/lib/contract-notice-mail";
 import type { Metadata } from "next";
 import { submitWithdrawalAction } from "@/app/actions/withdrawal";
 import { PublicShell } from "@/components/public-shell";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default async function WithdrawalPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const en = (await getLocale()) === "en";
+  const request = noticeRequestFields();
   return (
     <PublicShell>
       <main className={styles.main}>
@@ -29,6 +31,8 @@ export default async function WithdrawalPage({ searchParams }: { searchParams: P
             {error && <p className={styles.formError}>{error}</p>}
             <form action={submitWithdrawalAction} className={styles.cancelForm}>
               <input type="hidden" name="locale" value={en ? "en" : "de"} />
+              <input type="hidden" name="noticeRequestId" value={request.requestId} />
+              <input type="hidden" name="receiptNonce" value={request.receiptNonce} />
               <label className={styles.field}>{en ? "Name" : "Name"}
                 <input name="consumerName" autoComplete="name" required maxLength={160} />
               </label>

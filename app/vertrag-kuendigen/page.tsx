@@ -1,3 +1,4 @@
+import { noticeRequestFields } from "@/lib/contract-notice-mail";
 import type { Metadata } from "next";
 import { submitCancellationAction } from "@/app/actions/cancellation";
 import { PublicShell } from "@/components/public-shell";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default async function CancellationPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const en = (await getLocale()) === "en";
+  const request = noticeRequestFields();
   return (
     <PublicShell>
       <main className={styles.main}>
@@ -29,6 +31,8 @@ export default async function CancellationPage({ searchParams }: { searchParams:
             {error && <p className={styles.formError}>{error}</p>}
             <form action={submitCancellationAction} className={styles.cancelForm}>
               <input type="hidden" name="locale" value={en ? "en" : "de"} />
+              <input type="hidden" name="noticeRequestId" value={request.requestId} />
+              <input type="hidden" name="receiptNonce" value={request.receiptNonce} />
               <label className={styles.field}>{en ? "Contract email address" : "E-Mail-Adresse des Vertrags"}
                 <input name="email" type="email" autoComplete="email" required maxLength={320} />
                 <small>{en ? "This address is used for contract matching and electronic receipt confirmation; no login is required." : "Diese Adresse dient dem Vertragsabgleich und der elektronischen Eingangsbestätigung; eine Anmeldung ist nicht erforderlich."}</small>
