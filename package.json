@@ -13,7 +13,7 @@
     "stripe:bootstrap:sandbox": "node scripts/bootstrap-stripe-sandbox.mjs"
   },
   "dependencies": {
-    "next": "^16.3.1",
+    "next": "16.4.5",
     "nodemailer": "10.2.1",
     "pg": "^8.16.3",
     "qrcode": "^1.5.4",
