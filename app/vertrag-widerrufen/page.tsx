@@ -1,4 +1,5 @@
 import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
+import { noticeRequestFields } from "@/lib/contract-notice-mail";
 import type { Metadata } from "next";
 import { submitWithdrawalAction } from "@/app/actions/withdrawal";
 import { PublicShell } from "@/components/public-shell";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default async function WithdrawalPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const en = (await getLocale()) === "en";
+  const request = noticeRequestFields();
   return (
     <PublicShell>
       <main className={styles.main}>
@@ -30,6 +32,8 @@ export default async function WithdrawalPage({ searchParams }: { searchParams: P
             {error && <p className={styles.formError}>{error}</p>}
             <form action={submitWithdrawalAction} className={styles.cancelForm}>
               <input type="hidden" name="locale" value={en ? "en" : "de"} />
+              <input type="hidden" name="noticeRequestId" value={request.requestId} />
+              <input type="hidden" name="receiptNonce" value={request.receiptNonce} />
               <label className={styles.field}>{en ? "Name" : "Name"}
                 <input name="consumerName" autoComplete="name" required maxLength={160} />
               </label>
@@ -52,7 +56,7 @@ export default async function WithdrawalPage({ searchParams }: { searchParams: P
                 <input name="companyWebsite" tabIndex={-1} autoComplete="off" />
               </label>
 
-              <p className={styles.formNote}>{en ? "By clicking the button below, you unambiguously declare withdrawal from the contract specified above. You will immediately receive a storable confirmation containing the notice, date, and time." : "Mit dem folgenden Button erklärst du eindeutig den Widerruf des oben bezeichneten Vertrags. Du erhältst anschließend sofort eine speicherbare Eingangsbestätigung mit Inhalt, Datum und Uhrzeit deiner Erklärung."}</p>
+              <p className={styles.formNote}>{en ? "By clicking the button below, you unambiguously declare withdrawal from the contract specified above. You will immediately receive a storable confirmation containing the notice, date, and time." : "Mit dem folgenden Button erklärst du eindeutig den Widerruf des oben bezeichneten Vertrags. Du erhältst anschließend sofort eine speicherbare Eingangsbestätigung mit Inhalt, Datum und Uhrzeit deiner Erklärung."} <a href="/datenschutz">{en?"Privacy information":"Datenschutzhinweise"}</a></p>
               <button className={styles.withdrawSubmit} type="submit">{en ? "Confirm withdrawal" : "Widerruf bestätigen"}</button>
             </form>
           </section>
