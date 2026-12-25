@@ -17,7 +17,7 @@ export async function AppHeader({ name }: { name: string }) {
         <Link href="/app/notifications" className="app-nav-link">{tr("Hinweise", "Alerts")}</Link>
         <details style={{ position: "relative" }}>
           <summary className="app-nav-link" style={{ cursor: "pointer", listStyle: "none" }}>{tr("Mehr", "More")} ▾</summary>
-          <div style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", minWidth: 190, padding: 8, display: "grid", gap: 2, background: "#fff", border: "1px solid #dce8ef", borderRadius: 14, boxShadow: "0 18px 44px rgba(24,55,75,.14)", zIndex: 100 }}>
+          <div style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", minWidth: 190, padding: 8, display: "grid", gap: 2, background: "#fff", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", zIndex: 100 }}>
             <Link href="/app/auftraege" className="app-nav-link">{tr("Serviceaufträge", "Service jobs")}</Link>
             <Link href="/app/kunden" className="app-nav-link">{tr("Kunden & Standorte", "Customers & locations")}</Link>
             <Link href="/app/team" className="app-nav-link">{tr("Bereiche", "Workspaces")}</Link>

@@ -1,3 +1,4 @@
+import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import type { Metadata } from "next";
 import { NavoPassContactForm } from "@/components/navopass-contact-form";
 import { PublicShell } from "@/components/public-shell";
@@ -28,8 +29,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <h2>{tr("Direkte Kontaktmöglichkeiten", "Contact us directly")}</h2>
             <div className={styles.methods}>
               <div className={styles.method}><span>{tr("Allgemeiner Kontakt", "General enquiries")}</span><a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a></div>
+              <div className={styles.method}><span>{tr("Geschäftstelefon", "Business phone")}</span><a href={BUSINESS_CONTACT_PHONE.href}>{BUSINESS_CONTACT_PHONE.display}</a></div>
               <div className={styles.method}><span>NavoPass Support</span><a href="mailto:support@kamilunavo.com">support@kamilunavo.com</a></div>
             </div>
+            <p>{tr("Anrufe werden von einem KI-Telefonassistenten entgegengenommen. Für direkten schriftlichen Kontakt nutze unsere E-Mail oder das Kontaktformular.", "Calls are handled by an AI phone assistant. For direct written contact, use email or the contact form.")} <a href="/datenschutz">{tr("Datenschutz", "Privacy information")}</a>.</p>
           </section>
 
           <section>
