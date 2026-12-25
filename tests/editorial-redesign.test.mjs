@@ -20,3 +20,9 @@ test("editorial theme applies to homepage, public, auth, guides and shared shell
   assert.match(read("app/public-pages.module.css"), /@media[^}]*|mobileMenu/);
   assert.match(read("components/public-shell.tsx"), /<details className=\{styles.mobileMenu\}/);
 });
+test("narrow viewport keeps the full illustrative pass and QR visible", () => {
+  const css = read("app/home.module.css");
+  assert.match(css, /@media\(max-width:600px\)[\s\S]*?\.demoCard\{width:min\(282px,calc\(100% - 24px\)\)/);
+  assert.match(css, /\.demoHead\{display:grid;grid-template-columns:35px minmax\(0,1fr\)/);
+  assert.match(css, /\.demoBody\{grid-template-columns:minmax\(0,1fr\) 56px/);
+});

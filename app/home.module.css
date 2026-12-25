@@ -64,3 +64,17 @@
 /* Position example away from the product's focal point. */
 .demoCard{margin-left:-26%}
 @media(max-width:800px){.heroPhoto{object-position:72% 55%}.demoCard{width:min(72%,245px);margin-left:-20%}.demoLabel{font-size:.72rem}.demoHead{padding:10px 12px 6px}.demoBody{padding:0 10px 10px;grid-template-columns:1fr 57px;gap:7px}.demoQr{width:57px;height:57px}.demoRows>div{padding:5px 0}}
+@media(max-width:600px){
+  .heroInner{grid-template-columns:minmax(0,1fr)}
+  .demoWrap{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;min-height:320px;place-items:end start}
+  .heroPhoto{object-position:72% 48%}
+  .demoCard{width:min(282px,calc(100% - 24px));max-width:100%;min-width:0;margin:0 12px 12px;padding:0;justify-self:start;align-self:end}
+  .demoLabel{padding:9px 10px;font-size:.73rem;line-height:1.2}
+  .demoHead{display:grid;grid-template-columns:35px minmax(0,1fr);gap:8px;padding:10px 12px 6px}
+  .productImage{width:35px;height:35px;padding:2px}.productTitle{min-width:0}
+  .productTitle h2{font-size:1.04rem;line-height:1.2;overflow-wrap:anywhere;white-space:normal;margin:0}
+  .productTitle small{font-size:.65rem}
+  .demoBody{grid-template-columns:minmax(0,1fr) 56px;gap:8px;padding:0 10px 10px;align-items:end}
+  .demoRows{min-width:0}.demoRows>div{min-width:0;overflow-wrap:anywhere;font-size:.72rem;padding:5px 0}
+  .demoQr{width:56px;height:56px;padding:3px;flex-shrink:0}
+}
