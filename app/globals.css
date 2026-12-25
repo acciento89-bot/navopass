@@ -336,3 +336,8 @@ body{background:var(--paper);color:var(--text)}
 input,select,textarea{accent-color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media print{body,.app-page{background:white!important}}
+
+/* Statutory functions are immediately visible at every browser entry point. */
+.contract-notice-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);font-size:.84rem;font-weight:700}
+.contract-notice-links a{color:var(--blue);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:28px}
+@media print{.contract-notice-links{display:none!important}}
