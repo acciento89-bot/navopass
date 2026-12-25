@@ -42,8 +42,8 @@ export default async function TermsPage() {
 
           <section>
             <h2>4. Abrechnungsintervall, Laufzeit und Verlängerung</h2>
-            <p>Kostenpflichtige Tarife werden je nach Auswahl monatlich oder jährlich im Voraus abgerechnet. Das Abonnement läuft fort, bis es gekündigt oder auf andere Weise beendet wird. Ohne Kündigung beginnt nach Ablauf des jeweiligen Abrechnungszeitraums der nächste Abrechnungszeitraum.</p>
-            <p>Eine ordentliche Kündigung ist zum Ende des laufenden Abrechnungszeitraums möglich. Das konkrete Ende wird im Konto beziehungsweise im Stripe-Kundenportal angezeigt. Gesetzliche Sonderkündigungs-, Widerrufs- und sonstige Beendigungsrechte bleiben unberührt.</p>
+            <p>Neue kostenpflichtige Web-Abonnements werden nur bei Freigabe mit monatlicher Abrechnung auf unbestimmte Zeit angeboten. Sie sind monatlich kündbar. Neue Jahresbuchungen sind derzeit ausgesetzt. Bestehende Verträge werden dadurch nicht verändert.</p>
+            <p>Bei neuen Monatsabonnements ist eine ordentliche Kündigung zum Ende des laufenden monatlichen Abrechnungszeitraums möglich. Bei bestehenden Verträgen gelten die vertraglichen Bedingungen nur, soweit sie gesetzlich wirksam sind; gesetzliche Kündigungs-, Widerrufs- und Rückzahlungsrechte bleiben unberührt. Der konkret maßgebliche Beendigungszeitpunkt wird im Konto beziehungsweise nach Vertragsprüfung mitgeteilt.</p>
           </section>
 
           <section>

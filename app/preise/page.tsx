@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getBillingState, shouldOpenPortal } from "@/lib/billing";
 import { KLEINUNTERNEHMER_NOTICE } from "@/lib/legal";
 import { PLAN_CONFIG, formatEuro, formatStorage, type Plan } from "@/lib/plan-config";
-import { isStripeCheckoutConfigured } from "@/lib/stripe";
+import { webCheckoutGate } from "@/lib/web-checkout-gate";
 import { getLocale, type Locale } from "@/lib/i18n";
 import styles from "@/app/public-pages.module.css";
 
@@ -60,19 +60,16 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           {order.map((plan) => {
             const item = PLAN_CONFIG[plan];
             const monthly = formatEuro(item.monthlyCents);
-            const yearly = formatEuro(item.yearlyCents);
-            const savings = Math.max(0, item.monthlyCents * 12 - item.yearlyCents);
             const featured = plan === "BUSINESS";
             const current = user?.plan === plan;
-            const monthlyReady = plan !== "FREE" && isStripeCheckoutConfigured(plan, "monthly");
-            const yearlyReady = plan !== "FREE" && isStripeCheckoutConfigured(plan, "yearly");
+            const monthlyReady = plan !== "FREE" && webCheckoutGate(plan, "monthly").allowed;
 
             return (
               <article className={`${styles.priceCard} ${featured ? styles.featured : ""}`} key={plan}>
                 <span className={styles.badge}>{current ? tr("Aktueller Tarif", "Current plan") : plan === "FREE" ? tr("Kostenlos", "Free") : plan === "BUSINESS" ? "Business & Teams" : plan === "FAMILY" ? tr("Familie", "Family") : tr("Privat", "Personal")}</span>
                 <h2>{item.name}</h2>
                 <div className={styles.price}><strong>{monthly}</strong><small>/ {tr("Monat", "month")}</small></div>
-                {item.yearlyCents > 0 ? <p className={styles.annual}>{yearly} / {tr("Jahr", "year")} · {tr("spart", "save")} {formatEuro(savings)}</p> : <p className={styles.annual}>{tr("Dauerhaft ohne Grundgebühr", "No recurring fee")}</p>}
+                {plan !== "FREE" ? <p className={styles.annual}>{tr("Jahresbuchung derzeit nicht verfügbar", "Annual subscriptions currently unavailable")}</p> : <p className={styles.annual}>{tr("Dauerhaft ohne Grundgebühr", "No recurring fee")}</p>}
                 <p>{en ? ({ FREE:"Get started with your most important personal items.", PLUS:"For individuals with many devices, vehicles and documents.", FAMILY:"For families and households that manage items together.", BUSINESS:"For businesses and teams managing customers, assets, job schedules, staff assignments and traceable work, service or inspection reports." } as Record<Plan,string>)[plan] : item.description}</p>
                 <ul className={styles.features}>{features(plan, locale).map((feature) => <li key={feature}>{feature}</li>)}</ul>
 
@@ -80,8 +77,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                   <Link className={styles.priceAction} href={user ? "/app" : "/register"}>{user ? tr("Zum Dashboard", "Open dashboard") : tr("Kostenlos starten", "Start for free")}</Link>
                 ) : !user ? (
                   <div className={styles.billingActions}>
-                    <Link className={styles.priceAction} href="/login?next=%2Fpreise">{tr("Anmelden & buchen", "Sign in & subscribe")}</Link>
-                    <small>{tr("Monatlich oder jährlich nach der Anmeldung auswählen.", "Choose monthly or yearly billing after signing in.")}</small>
+                    {monthlyReady ? <Link className={styles.priceAction} href="/login?next=%2Fpreise">{tr("Anmelden & buchen", "Sign in & subscribe")}</Link> : <span className={`${styles.priceAction} ${styles.muted}`}>{tr("Neue Webbuchungen derzeit nicht verfügbar","New web subscriptions currently unavailable")}</span>}
+                    <small>{tr("Jahresbuchungen sind ausgesetzt; bestehende Abos bleiben unverändert.", "Annual bookings are paused; existing subscriptions remain unchanged.")}</small>
                   </div>
                 ) : hasManagedSubscription ? (
                   <div className={styles.billingActions}>
@@ -90,8 +87,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                   </div>
                 ) : (
                   <div className={styles.billingActions}>
-                    {monthlyReady ? <Link className={styles.priceAction} href={`/app/billing/checkout?plan=${plan}&interval=monthly`}>{tr("Monatlich", "Monthly")} · {monthly}</Link> : <span className={`${styles.priceAction} ${styles.muted}`}>{tr("Monatlich noch nicht konfiguriert", "Monthly plan not configured yet")}</span>}
-                    {yearlyReady ? <Link className={`${styles.priceAction} ${styles.yearlyAction}`} href={`/app/billing/checkout?plan=${plan}&interval=yearly`}>{tr("Jährlich", "Yearly")} · {yearly}</Link> : <span className={`${styles.priceAction} ${styles.muted}`}>{tr("Jährlich noch nicht konfiguriert", "Yearly plan not configured yet")}</span>}
+                    {monthlyReady ? <Link className={styles.priceAction} href={`/app/billing/checkout?plan=${plan}&interval=monthly`}>{tr("Monatlich", "Monthly")} · {monthly}</Link> : <span className={`${styles.priceAction} ${styles.muted}`}>{tr("Neue Webbuchungen derzeit nicht verfügbar","New web subscriptions currently unavailable")}</span>}
+
                   </div>
                 )}
               </article>
@@ -101,7 +98,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
 
         <div className={styles.notice}><strong>{tr("Business umfasst deutlich mehr als Objektpässe:", "Business goes far beyond asset passes:")}</strong> {tr("Der Tarif ist für branchenübergreifende Kunden- und Objektverwaltung, Einsatzplanung, Teamzuweisung und nachvollziehbare Arbeits-, Service- oder Prüfberichte ausgelegt. Ob Handwerk, technischer Service, Fahrzeug- oder Gerätewartung, Prüfservice oder anderer Außendienst spielt dabei keine Rolle.", "The plan covers cross-industry customer and asset management, job scheduling, team assignments and traceable work, service or inspection reports – for trades, technical services, vehicle or equipment maintenance, inspections and other field operations.")}</div>
         <div className={styles.notice}><strong>{tr("Umsatzsteuer:", "VAT:")}</strong> {en ? "VAT is not charged in accordance with § 19 of the German VAT Act (small-business regulation)." : KLEINUNTERNEHMER_NOTICE}</div>
-        <div className={styles.notice}><strong>{tr("Abos:", "Subscriptions:")}</strong> {tr("Vor jeder neuen kostenpflichtigen Bestellung zeigt NavoPass Tarif, Abrechnungszeitraum, Kündigungs- und Widerrufsinformationen noch einmal an. Die Zahlungsdaten werden anschließend sicher über Stripe verarbeitet. Tarifstatus und Zugriffsrechte werden serverseitig aus dem bestätigten Stripe-Abonnement übernommen.", "Before every paid order, NavoPass displays the plan, billing period, cancellation and withdrawal information again. Payment details are then processed securely by Stripe. Plan status and access rights are applied server-side from the confirmed Stripe subscription.")}</div>
+        <div className={styles.notice}><strong>{tr("Abos:", "Subscriptions:")}</strong> {tr("Wenn neue Webbuchungen freigegeben sind, zeigt NavoPass Tarif, Abrechnungszeitraum, Kündigungs- und Widerrufsinformationen vor der Bestellung an. Jahresbuchungen bleiben derzeit ausgesetzt; bestehende Abos und gesetzliche Rechte bleiben unberührt. Die Zahlungsdaten werden anschließend sicher über Stripe verarbeitet. Tarifstatus und Zugriffsrechte werden serverseitig aus dem bestätigten Stripe-Abonnement übernommen.", "When new web subscriptions are approved, NavoPass displays the plan, billing period, cancellation and withdrawal information before ordering. Annual bookings remain paused; existing subscriptions and statutory rights remain unaffected. Payment details are then processed securely by Stripe. Plan status and access rights are applied server-side from the confirmed Stripe subscription.")}</div>
         <div className="business-contact">{tr("Mehr als 1.000 Pässe oder 10 Nutzer benötigt?", "Need more than 1,000 passes or 10 users?")} <Link href="/kontakt">{tr("Individuelles Angebot anfragen", "Request a custom quote")} →</Link></div>
       </main>
     </PublicShell>
