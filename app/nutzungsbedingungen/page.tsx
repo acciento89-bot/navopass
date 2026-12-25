@@ -42,8 +42,8 @@ export default async function TermsPage() {
 
           <section>
             <h2>4. Abrechnungsintervall, Laufzeit und Verlängerung</h2>
-            <p>Kostenpflichtige Tarife werden je nach Auswahl monatlich oder jährlich im Voraus abgerechnet. Das Abonnement läuft fort, bis es gekündigt oder auf andere Weise beendet wird. Ohne Kündigung beginnt nach Ablauf des jeweiligen Abrechnungszeitraums der nächste Abrechnungszeitraum.</p>
-            <p>Eine ordentliche Kündigung ist zum Ende des laufenden Abrechnungszeitraums möglich. Das konkrete Ende wird im Konto beziehungsweise im Stripe-Kundenportal angezeigt. Gesetzliche Sonderkündigungs-, Widerrufs- und sonstige Beendigungsrechte bleiben unberührt.</p>
+            <p>Neue kostenpflichtige Web-Abonnements werden nur bei Freigabe mit monatlicher Abrechnung auf unbestimmte Zeit angeboten. Sie sind monatlich kündbar. Neue Jahresbuchungen sind derzeit ausgesetzt. Bestehende Verträge werden dadurch nicht verändert.</p>
+            <p>Bei neuen Monatsabonnements ist eine ordentliche Kündigung zum Ende des laufenden monatlichen Abrechnungszeitraums möglich. Bei bestehenden Verträgen gelten die vertraglichen Bedingungen nur, soweit sie gesetzlich wirksam sind; gesetzliche Kündigungs-, Widerrufs- und Rückzahlungsrechte bleiben unberührt. Der konkret maßgebliche Beendigungszeitpunkt wird im Konto beziehungsweise nach Vertragsprüfung mitgeteilt.</p>
           </section>
 
           <section>
@@ -67,7 +67,7 @@ export default async function TermsPage() {
           <section>
             <h2>8. Kündigung und Vertragsverwaltung</h2>
             <p>Angemeldete Nutzer können ihr Abonnement über den in NavoPass verlinkten Stripe-Kundenbereich verwalten. Zusätzlich steht ohne Anmeldung die dauerhaft erreichbare Funktion <Link href="/vertrag-kuendigen">Verträge hier kündigen</Link> zur Verfügung.</p>
-            <p>Eine ordentliche Kündigung zum nächstmöglichen Zeitpunkt wird bei eindeutig zuordenbarem Stripe-Abonnement automatisiert zum Ende des laufenden Abrechnungszeitraums vorgemerkt. Kündigungen mit einem anderen gewünschten Beendigungszeitpunkt sowie außerordentliche Kündigungen werden mit Inhalt, Datum und Uhrzeit erfasst und entsprechend den gesetzlichen und vertraglichen Voraussetzungen bearbeitet. Der Eingang wird elektronisch bestätigt.</p>
+            <p>Kündigungserklärungen über die öffentliche Funktion werden mit Inhalt und Eingangszeitpunkt gespeichert und unmittelbar bestätigt. Kamilunavo prüft die Vertragszuordnung und den gewünschten Beendigungszeitpunkt unverzüglich. Die Prüfung verändert weder den Eingangszeitpunkt noch die gesetzlichen Wirkungen einer wirksamen Kündigung.</p>
           </section>
 
           <section>

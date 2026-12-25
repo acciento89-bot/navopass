@@ -7,7 +7,10 @@ import { query } from "@/lib/db";
 import { sendVerificationEmail } from "@/lib/email-verification";
 import { PAID_TERMS_VERSION } from "@/lib/legal";
 import type { Plan } from "@/lib/plan-config";
-import { appUrl, getStripe, isStripeCheckoutConfigured, validateStripePrice, type BillingInterval } from "@/lib/stripe";
+import { getLocale } from "@/lib/i18n";
+import { webCheckoutGate } from "@/lib/web-checkout-gate";
+import { createContractSmtpTransport } from "@/lib/contract-notice-mail";
+import { appUrl, getStripe, validateStripePrice, type BillingInterval } from "@/lib/stripe";
 
 function value(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -17,8 +20,8 @@ function paidPlan(value: string): Exclude<Plan, "FREE"> | null {
   return value === "PLUS" || value === "FAMILY" || value === "BUSINESS" ? value : null;
 }
 
-function billingInterval(value: string): BillingInterval {
-  return value === "yearly" ? "yearly" : "monthly";
+function billingInterval(value: string): BillingInterval | null {
+  return value === "yearly" || value === "monthly" ? value : null;
 }
 
 function pricingError(message: string): never {
@@ -48,11 +51,20 @@ async function createPortalUrl(customerId: string) {
   return session.url;
 }
 
+async function verifyMailTransport() {
+  try { const transport=createContractSmtpTransport(); return {ok:Boolean(transport && await transport.verify())}; } catch {return {ok:false};}
+}
+
 export async function createCheckoutAction(formData: FormData) {
   const user = await requireUser();
   const plan = paidPlan(value(formData, "plan"));
   const interval = billingInterval(value(formData, "interval"));
-  if (!plan) pricingError("Ungültiger Tarif.");
+  if (!plan || !interval) pricingError("Ungültiger Tarif oder Abrechnungszeitraum.");
+  const gate = webCheckoutGate(plan, interval);
+  if (!gate.allowed) {
+    const en = await getLocale()==="en";
+    pricingError(interval === "yearly" ? (en?"Annual bookings are currently unavailable.":"Jahresbuchung derzeit nicht verfügbar.") : (en?"New paid web subscriptions are not currently approved.":"Neue kostenpflichtige Webbuchungen sind derzeit nicht freigegeben."));
+  }
 
   const termsAccepted = formData.get("termsAccepted") === "on";
   const withdrawalAcknowledged = formData.get("withdrawalAcknowledged") === "on";
@@ -66,9 +78,8 @@ export async function createCheckoutAction(formData: FormData) {
     reviewError(plan, interval, "Bitte bestätige zuerst deine E-Mail-Adresse. Wir haben dir eine Bestätigungs-Mail gesendet.");
   }
 
-  if (!isStripeCheckoutConfigured(plan, interval)) {
-    reviewError(plan, interval, "Dieser Tarif ist noch nicht für die Buchung konfiguriert.");
-  }
+  const mail = await verifyMailTransport();
+  if (!mail.ok) reviewError(plan, interval, "Die Zustellung der Vertragsbestätigung kann derzeit nicht sichergestellt werden; es wurde keine Buchung gestartet.");
 
   let verifiedPrice: Awaited<ReturnType<typeof validateStripePrice>> | null = null;
   try {

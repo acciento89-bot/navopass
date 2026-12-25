@@ -38,8 +38,8 @@ export function CustomerSignaturePad({ defaultCustomerName }: { defaultCustomerN
 
   return <div className="compact-form" style={{ marginTop: 0 }}>
     <label>Kundenname für Bestätigung<input name="customerName" maxLength={180} defaultValue={defaultCustomerName||""} placeholder="optional" /></label>
-    <div><div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:7 }}><span style={{ color:"#61798b",fontSize:".78rem",fontWeight:800 }}>Kundenunterschrift</span><button className="button ghost small" type="button" onClick={clear}>Löschen</button></div>
-      <canvas ref={canvasRef} onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} style={{ width:"100%",touchAction:"none",border:"1px solid #dce8ef",borderRadius:14,background:"#fff" }} aria-label="Feld für Kundenunterschrift" />
+    <div><div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:7 }}><span style={{ color:"var(--muted)",fontSize:".78rem",fontWeight:800 }}>Kundenunterschrift</span><button className="button ghost small" type="button" onClick={clear}>Löschen</button></div>
+      <canvas ref={canvasRef} onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} style={{ width:"100%",touchAction:"none",border:"1px solid var(--line)",borderRadius:14,background:"#fff" }} aria-label="Feld für Kundenunterschrift" />
       <input type="hidden" name="customerSignature"/><small className="muted">Optional. Die Unterschrift wird ausschließlich diesem Serviceeintrag zugeordnet.</small>
     </div>
   </div>;

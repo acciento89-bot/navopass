@@ -9,8 +9,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: locale === "de" ? "Digitale Objekt- und Servicepässe" : "Digital asset and service passes",
     start_url: "/app",
     display: "standalone",
-    background_color: "#f7fbfd",
-    theme_color: "#0b6e9d",
+    background_color: "#f5f0e8",
+    theme_color: "#064b4d",
     icons: [{ src: "/navopass.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
 }

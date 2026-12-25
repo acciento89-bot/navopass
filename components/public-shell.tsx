@@ -30,6 +30,13 @@ export async function PublicShell({ children }: { children: ReactNode }) {
               <Link className={styles.cancelLink} href="/vertrag-kuendigen">{tr("Verträge hier kündigen", "Cancel subscription")}</Link>
             </div>
             <LanguageSwitcher compact />
+            <details className={styles.mobileMenu}>
+              <summary aria-label={tr("Menü öffnen", "Open menu")}><span aria-hidden="true">☰</span></summary>
+              <nav aria-label={tr("Mobile Navigation", "Mobile navigation")}>
+                <Link href={homeHref}>{tr("Startseite", "Home")}</Link><Link href="/preise">{tr("Preise", "Pricing")}</Link><Link href="/ratgeber">{tr("Ratgeber", "Guides")}</Link><Link href="/kontakt">{tr("Kontakt", "Contact")}</Link><Link href="/datenschutz">{tr("Datenschutz", "Privacy")}</Link>
+                <Link href={user ? "/app" : "/login"}>{user ? tr("Meine Pässe", "My passes") : tr("Anmelden", "Sign in")}</Link><Link href={user ? "/app/settings" : "/register"}>{user ? tr("Mein Konto", "My account") : tr("Kostenlos starten", "Start for free")}</Link>
+              </nav>
+            </details>
             {user ? (
               <>
                 <Link className={styles.login} href="/app">{tr("Meine Pässe", "My passes")}</Link>

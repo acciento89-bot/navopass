@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ContractNoticeLinks } from "@/components/contract-notice-links";
 import { PwaRegister } from "@/components/pwa-register";
 import { getLocale } from "@/lib/i18n";
 import "./globals.css";
@@ -59,9 +60,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0b6e9d", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#064b4d", colorScheme: "light" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
-  return <html lang={locale}><body>{children}<PwaRegister /></body></html>;
+  return <html lang={locale}><body><ContractNoticeLinks />{children}<PwaRegister /></body></html>;
 }

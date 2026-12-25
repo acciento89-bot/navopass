@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import pg from "pg";
+import { randomUUID } from "node:crypto";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+const base=new URL(process.env.APP_URL||"http://invalid");
+const dbURL=new URL(process.env.DATABASE_URL||"postgres://invalid");
+assert.equal(base.hostname,"127.0.0.1"); assert.equal(base.port,"3143");
+assert.equal(dbURL.hostname,"127.0.0.1"); assert.equal(dbURL.port,"55433");
+assert.equal(dbURL.pathname,"/navopass_contract_fixture");
+assert.equal(process.env.SMTP_HOST,"127.0.0.1");assert.equal(process.env.SMTP_PORT,"52525");
+assert.equal(process.env.SUPPORT_EMAIL,"operator@example.invalid");
+const fixture="/private/tmp/navopass-contract-fixture-20261225";
+writeFileSync(fixture+"/fail-consumer","fixture");
+const pool=new pg.Pool({connectionString:dbURL.href});
+const id=randomUUID(), email="fixture-"+id+"@example.invalid", retryEmail="retry-"+id+"@example.invalid";
+const start=new Date().toISOString();
+await pool.query("INSERT INTO users (id,email,name,password_hash,stripe_subscription_id,subscription_cancel_at_period_end) VALUES ($1,$2,'SYNTHETIC Contract Fixture','fixture-only',$3,false)",[id,email,"sub_fixture_"+id]);
+async function submit(path,fields,locale) {
+ const response=await fetch(new URL(path,base),{headers:{"Accept-Language":locale}});
+ const markup=await response.text();
+ const action=markup.match(/name="(\$ACTION_ID_[a-z0-9]+)"/);
+ assert.ok(action, "actual server action hidden input");
+ const form=new FormData();form.append(action[1],"");for(const [k,v] of Object.entries(fields))form.append(k,v);
+ const post=await fetch(new URL(path,base),{method:"POST",body:form,redirect:"manual",headers:{Origin:base.origin,"Accept-Language":locale}});
+ const location=post.headers.get("location")||"";
+ assert.equal(post.status,303,await post.text());
+ assert.match(location,/bestaetigung\?token=/);
+ const receipt=await fetch(new URL(location,base));const doc=await receipt.text();
+ assert.equal(receipt.status,200);assert.ok(doc.includes(fields.email));assert.ok(doc.includes(fields.contractLabel));
+ const token=new URL(location,base).searchParams.get("token");
+ const api=path.includes("kuendigen")?"cancellation-receipt":"withdrawal-receipt";
+ const file=await fetch(new URL("/api/"+api+"?token="+encodeURIComponent(token),base));
+ assert.equal(file.status,200);assert.match(file.headers.get("content-disposition"),/attachment/);
+ const contents=await file.text();assert.ok(contents.includes(fields.email));assert.ok(contents.includes(fields.contractLabel));assert.match(contents,/Eingang:/);
+ return token;
+}
+const common={contractLabel:"NavoPass Plus",companyWebsite:""};
+await submit("/vertrag-kuendigen",{...common,email,locale:"de",cancellationKind:"ORDINARY",requestedEndMode:"NEXT_POSSIBLE",reason:"discard ordinary reason"},"de");
+await submit("/vertrag-widerrufen",{...common,email,locale:"en",consumerName:"SYNTHETIC Fixture"},"en");
+await submit("/vertrag-kuendigen",{...common,email:retryEmail,locale:"en",cancellationKind:"EXTRAORDINARY",requestedEndMode:"IMMEDIATE",reason:"SYNTHETIC Reason"},"en");
+let c,w,r;
+for(let i=0;i<30;i++){
+ c=(await pool.query("SELECT * FROM cancellation_requests WHERE email=$1",[email])).rows[0];
+ w=(await pool.query("SELECT * FROM withdrawal_requests WHERE email=$1",[email])).rows[0];
+ r=(await pool.query("SELECT * FROM cancellation_requests WHERE email=$1",[retryEmail])).rows[0];
+ if(c?.confirmation_sent_at&&c.support_notified_at&&w?.confirmation_sent_at&&w.support_notified_at&&r?.support_notified_at)break;
+ await new Promise(resolve=>setTimeout(resolve,300));
+}
+for(const row of [c,w,r]){assert.equal(row.processing_status,"REVIEW_REQUIRED");assert.equal(row.user_id,null);assert.equal(row.stripe_subscription_id,null);assert.ok(row.support_notified_at);}
+assert.equal(c.reason,null);assert.ok(c.confirmation_sent_at);assert.ok(w.confirmation_sent_at);assert.equal(r.confirmation_sent_at,null);
+const user=(await pool.query("SELECT stripe_subscription_id,subscription_cancel_at_period_end FROM users WHERE id=$1",[id])).rows[0];
+assert.equal(user.stripe_subscription_id,"sub_fixture_"+id); assert.equal(user.subscription_cancel_at_period_end,false);
+unlinkSync(fixture+"/fail-consumer");
+const retry=spawnSync(process.execPath,["--experimental-strip-types","scripts/contract-notice-queue.mjs","--deliver","--since",start],{env:process.env,encoding:"utf8"});
+assert.equal(retry.status,0,retry.stdout+retry.stderr);assert.match(retry.stdout,/"complete":1/);
+const after=(await pool.query("SELECT confirmation_sent_at,support_notified_at FROM cancellation_requests WHERE id=$1",[r.id])).rows[0];
+assert.ok(after.confirmation_sent_at);assert.equal(after.support_notified_at.toISOString(),r.support_notified_at.toISOString());
+const messages=readFileSync(fixture+"/mail.jsonl","utf8").trim().split("\n").map(line=>JSON.parse(line));
+assert.equal(messages.filter(x=>x.recipients.includes(retryEmail)).length,1);
+assert.ok(messages.every(x=>x.recipients.every(x=>x.endsWith("@example.invalid"))));
+console.log("PASS actual public cancellation/withdrawal, durable receipt download, unlinked review queue, no provider mutation, fail-then-retry SMTP, no duplicate operator email.");
+await pool.end();
