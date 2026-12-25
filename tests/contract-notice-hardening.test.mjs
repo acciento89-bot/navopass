@@ -36,4 +36,5 @@ test("operator withdrawal completion requires separately verified identity/refer
  assert.match(cli,/verified_recipient/);
  assert.doesNotMatch(cli,/getStripe|\.subscriptions\.|\.refunds\./);
  assert.match(read("Dockerfile"),/\/app\/lib\/contract-notice-mail\.ts/);
+ assert.match(read("Dockerfile"),/COPY --from=deps[^\n]*\/app\/node_modules\/nodemailer \.\/node_modules\/nodemailer/);
 });
