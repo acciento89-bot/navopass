@@ -11,6 +11,9 @@ export function normalizeBusinessPhone(input?:string) {
   const value=(input||"").trim().replace(/[\s()-]/g,"");
   return /^\+[1-9]\d{7,14}$/.test(value) ? value : null;
 }
+/** Deliberately non-configurable. Reopen only after implementing and testing immutable
+ * contract evidence, signed checkout binding and durable receipt before access. */
+function hasImmutableContractEvidence(): boolean { return false; }
 export function evaluateWebCheckoutGate(interval:string,conditions:WebCheckoutConditions) {
   const businessPhone=normalizeBusinessPhone(conditions.businessPhone);
   if(interval!=="monthly")return {allowed:false as const,businessPhone,reason:interval==="yearly"?"annual-disabled":"invalid-interval"};
@@ -19,5 +22,6 @@ export function evaluateWebCheckoutGate(interval:string,conditions:WebCheckoutCo
   if(conditions.monthlyReview!=="monthly-termination-reviewed-v1")return {allowed:false as const,businessPhone,reason:"termination-review"};
   if(conditions.approval!=="web-b2c-checkout-approved-v1")return {allowed:false as const,businessPhone,reason:"approval"};
   if(!conditions.stripeConfigured)return {allowed:false as const,businessPhone,reason:"stripe"};
+  if(!hasImmutableContractEvidence())return {allowed:false as const,businessPhone,reason:"contract-evidence-pending"};
   return {allowed:true as const,businessPhone,reason:null};
 }
