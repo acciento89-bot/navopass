@@ -1,0 +1,2 @@
+# NavoPass editorial object-pass design
+Approved A: warm limestone paper, graphite serif headings, restrained petrol and khaki. Photographic object hero plus a labelled illustrative object pass, workflow rail, separate household/business content and store links. Maintain existing nav and complete content in DE/EN, existing public, legal, pricing, auth, app, sharing, print and PWA surfaces. Improve mobile navigation and ensure cancellation/withdrawal links are accessible. Maintain all legal text and functionality. No production deployment or integration changes.

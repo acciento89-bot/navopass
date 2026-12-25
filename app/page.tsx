@@ -144,6 +144,15 @@ export default async function HomePage() {
           </nav>
           <div className={styles.headerActions}>
             <LanguageSwitcher compact />
+            <details className={styles.mobileMenu}>
+              <summary aria-label={tr("Menü öffnen", "Open menu")}><span aria-hidden="true">☰</span></summary>
+              <nav aria-label={tr("Mobile Navigation", "Mobile navigation")}>
+                <a href="#produkt">{tr("Produkt", "Product")}</a><a href="#zielgruppen">{tr("Für wen?", "For whom?")}</a>
+                <a href="#firmen-service">Business</a><Link href="/ratgeber">{tr("Ratgeber", "Guides")}</Link>
+                <Link href="/preise">{tr("Preise", "Pricing")}</Link><Link href="/login">{tr("Anmelden", "Sign in")}</Link>
+                <Link href="/register">{tr("Kostenlos starten", "Start for free")}</Link>
+              </nav>
+            </details>
             <Link href="/login" className={styles.login}>{tr("Anmelden", "Sign in")}</Link>
             <Link href="/register" className={styles.topCta}>{tr("Kostenlos starten", "Start for free")} <span>→</span></Link>
           </div>
@@ -151,63 +160,43 @@ export default async function HomePage() {
       </header>
 
       <section className={styles.hero} id="produkt">
-        <div className={styles.heroScene} aria-hidden="true">
-          <img src="/navopass-home.svg" alt="" />
-        </div>
-        <div className={styles.heroFade} aria-hidden="true" />
         <div className={styles.heroInner}>
+          <div className={styles.heroTitle}>
+            <span className={styles.heroBadge}>{tr("Digitale Objektpässe · Privat & Business", "Digital asset passes · Home & business")}</span>
+            <h1>{tr("Jedes Ding hat eine Geschichte.", "Every object has a story.")}</h1>
+            <p>{tr("Mit NavoPass bleibt sie erhalten.", "With NavoPass, keep it safe.")}</p>
+          </div>
           <div className={styles.heroText}>
-            <div className={styles.heroBadge}>
-              <Icon size={16}><path d="M12 3 5 6v5.5c0 4.2 2.8 6.9 7 8.9 4.2-2 7-4.7 7-8.9V6z"/></Icon>
-              {tr("Digitale Pässe für Privat, Familien und Unternehmen", "Digital passes for individuals, families and businesses")}
-            </div>
-            <h1>{tr("Alles, was dir gehört,", "Everything you own")}<br/>{tr("bekommt seinen eigenen", "gets its own")}<br/><em>{tr("digitalen Pass.", "digital pass.")}</em></h1>
-            <p>{tr("Privat bündelt NavoPass Dokumente, Garantien, Reparaturen und Wartungen. Unternehmen nutzen dieselben Objektpässe zusätzlich für Kundenverwaltung, Einsatzplanung, Teamzuweisung und nachvollziehbare Service- oder Arbeitsberichte – unabhängig von Branche oder Gewerbe.", "For personal use, NavoPass brings documents, warranties, repairs and maintenance together. Businesses also use the same asset passes for customer management, job scheduling, team assignments and traceable service or work reports – across industries.")}</p>
+            <p>{tr("Dokumente, Garantien und Wartungen in einem digitalen Objektpass.", "Documents, warranties and maintenance in one digital asset pass.")}</p>
+            <span className={styles.editorialRule} aria-hidden="true"/>
             <div className={styles.heroActions}>
               <Link href="/register" className={styles.primaryCta}>{tr("Kostenlos starten", "Start for free")} <span>→</span></Link>
-              <a href="#firmen-service" className={styles.secondaryCta}>{tr("Business-Funktionen ansehen", "Explore business features")} <span className={styles.play}>↓</span></a>
+              <a href="#so-gehts" className={styles.secondaryCta}>{tr("So funktioniert’s", "How it works")} <span aria-hidden="true">↓</span></a>
             </div>
-            <div className={styles.trustBar}>
-              <span><Icon size={17}><path d="M12 3 5 6v5.5c0 4.2 2.8 6.9 7 8.9 4.2-2 7-4.7 7-8.9V6z"/><path d="m9 12 2 2 4-4"/></Icon> {tr("Datenschutz im Fokus", "Privacy by design")}</span>
-              <span><Icon size={17}><path d="m13 2-8 12h7l-1 8 8-12h-7z"/></Icon> {tr("In Sekunden eingerichtet", "Set up in seconds")}</span>
-              <span><Icon size={17}><path d="M17.5 19H7a5 5 0 1 1 1.2-9.85A6 6 0 0 1 20 11a4 4 0 0 1-2.5 8Z"/></Icon> {tr("Browserbasiert & QR-fähig", "Browser-based & QR-ready")}</span>
+            <a href="#firmen-service" className={styles.moreCta}>{tr("Business-Funktionen ansehen", "Explore business features")} →</a>
+          </div>
+          <div className={styles.demoWrap} id="demo">
+            <img className={styles.heroPhoto} src="/navopass-editorial-hero.jpg" alt={tr("Wärmepumpe, Fahrrad und Werkzeug als Beispiel für digitale Objektpässe", "Heat pump, bicycle and tool illustrating digital asset passes")}/>
+            <div className={styles.demoCard}>
+              <div className={styles.demoLabel}><Icon size={20}><path d="M12 3 5 6v5.5c0 4.2 2.8 6.9 7 8.9 4.2-2 7-4.7 7-8.9V6z"/><path d="m9 12 2 2 4-4"/></Icon>{tr("Beispiel-Objektpass", "Example asset pass")}</div>
+              <div className={styles.demoHead}>
+                <div className={styles.productImage}><img src="/heatpump.svg" alt="" /></div>
+                <div className={styles.productTitle}><h2>{tr("Wärmepumpe", "Heat pump")}</h2><small>{tr("Beispielanlage", "Example equipment")}</small></div>
+              </div>
+              <div className={styles.demoBody}>
+                <dl className={styles.demoRows}>
+                  <div><dt>{tr("Garantie", "Warranty")}</dt><dd>{tr("Bis 12.06.2028", "Until 12 Jun 2028")}</dd></div>
+                  <div><dt>{tr("Wartung", "Maintenance")}</dt><dd>{tr("April 2027", "April 2027")}</dd></div>
+                  <div><dt>{tr("Dokumente", "Documents")}</dt><dd>PDF</dd></div>
+                </dl>
+                <div className={styles.demoQr}><img src="/api/qr?data=https%3A%2F%2Fnavopass.de%2Fregister" alt={tr("Beispiel-QR-Code zur Registrierung", "Example QR code linking to registration")}/></div>
+              </div>
             </div>
           </div>
-
-          <div className={styles.demoWrap} id="demo">
-            <div className={styles.demoCard}>
-              <div className={styles.demoHead}>
-                <div className={styles.productImage}>
-                  <img src="/heatpump.svg" alt={tr("Beispiel eines technischen Objektpasses", "Example of a technical asset pass")} />
-                </div>
-                <div className={styles.productTitle}>
-                  <span>{tr("TECHNISCHES OBJEKT", "TECHNICAL ASSET")}</span>
-                  <h2>{tr("Beispiel-Anlage", "Example system")}</h2>
-                  <small>{tr("Seriennummer", "Serial number")}</small>
-                  <b>NP-2026-784512</b>
-                </div>
-                <div className={styles.demoQr}>
-                  <img src="/api/qr?data=https%3A%2F%2Fnavopass.de%2Fregister" alt={tr("QR-Code Beispiel", "Example QR code")} />
-                </div>
-              </div>
-
-              <div className={styles.demoTabs}>
-                <button className={styles.activeTab}>{tr("Übersicht", "Overview")}</button>
-                <button>{tr("Historie", "History")}</button>
-                <button>{tr("Dokumente", "Documents")}</button>
-              </div>
-
-              <div className={styles.demoStats}>
-                <article><span>{tr("Garantie", "Warranty")}</span><b>{tr("Bis 12.06.2028", "Until 12 Jun 2028")}</b><small className={styles.green}>{tr("Noch 3 Jahre", "3 years remaining")}</small></article>
-                <article><span>{tr("Letzter Service", "Last service")}</span><b>{tr("18.04.2026", "18 Apr 2026")}</b><small>{tr("vor 4 Monaten", "4 months ago")}</small></article>
-                <article><span>{tr("Nächster Termin", "Next appointment")}</span><b>{tr("April 2027", "April 2027")}</b><small className={styles.blue}>{tr("in 7 Monaten", "in 7 months")}</small></article>
-              </div>
-
-              <div className={styles.demoRows}>
-                <div><span>Status</span><b className={styles.statusOk}>{tr("Alles in Ordnung", "Everything is up to date")}</b><strong>›</strong></div>
-                <div><span>{tr("Bereich", "Workspace")}</span><b>{tr("Team · 3 Mitglieder", "Team · 3 members")}</b><strong>›</strong></div>
-              </div>
-            </div>
+          <div className={styles.trustBar}>
+            <span>{tr("Datenschutz im Fokus", "Privacy by design")}</span>
+            <span>{tr("Browserbasiert & QR-fähig", "Browser-based & QR-ready")}</span>
+            <span>{tr("Privat, Familie und Unternehmen", "Individuals, families and businesses")}</span>
           </div>
         </div>
       </section>
@@ -230,6 +219,42 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className={styles.audienceSection} id="zielgruppen">
+        <article className={styles.audienceCard}>
+          <div className={styles.audienceImage}>
+            <img src="/navopass-private.svg" alt={tr("Helles Zuhause als Beispiel für private Nutzung", "Bright home illustrating personal use")} />
+          </div>
+          <div className={styles.audienceContent}>
+            <span>{tr("FÜR PRIVATPERSONEN & FAMILIEN", "FOR INDIVIDUALS & FAMILIES")}</span>
+            <h2>{tr("Privat & Familie. Alles im Blick.", "Individuals & families. Stay organised.")}</h2>
+            <ul>
+              {localizedPrivateBenefits.map((item) => <li key={item}><i>✓</i>{item}</li>)}
+            </ul>
+          </div>
+        </article>
+
+        <article className={styles.audienceCard}>
+          <div className={styles.audienceContent}>
+            <span>{tr("FÜR UNTERNEHMEN, SERVICE- & AUSSENDIENSTTEAMS", "FOR BUSINESSES, SERVICE & FIELD TEAMS")}</span>
+            <h2>{tr("Business & Service. Vom Pass zum Bericht.", "Business & service. From pass to report.")}</h2>
+            <ul>
+              {localizedBusinessBenefits.map((item) => <li key={item}><i>✓</i>{item}</li>)}
+            </ul>
+          </div>
+          <div className={styles.audienceImage}>
+            <img src="/navopass-business.svg" alt={tr("Modernes Büro als Beispiel für geschäftliche Nutzung", "Modern office illustrating business use")} />
+          </div>
+        </article>
+      </section>
+
+      <section className={styles.storeSection} aria-label={tr("NavoPass App herunterladen", "Download NavoPass")}>
+        <div><span className={styles.heroBadge}>NAVOPASS APP</span><h2>{tr("Deine Pässe. Auch unterwegs.", "Your passes. On the go.")}</h2><p>{tr("NavoPass für iPhone und Android.", "NavoPass for iPhone and Android.")}</p></div>
+        <div className={styles.storeButtons}>
+          <a href="https://apps.apple.com/de/app/navopass/id6808345429" aria-label={tr("NavoPass im App Store", "NavoPass on the App Store")}><small>iPhone</small><strong>App Store ↗</strong></a>
+          <a href="https://play.google.com/store/apps/details?id=de.kamilunavo.navopass" aria-label={tr("NavoPass bei Google Play", "NavoPass on Google Play")}><small>Android</small><strong>Google Play ↗</strong></a>
+        </div>
+      </section>
+
       <section className={styles.assetSection}>
         <div className={styles.sectionHeading}>
           <span>{tr("FÜR ALLES, WAS DIR WICHTIG IST", "FOR EVERYTHING THAT MATTERS")}</span>
@@ -244,34 +269,6 @@ export default async function HomePage() {
           ))}
         </div>
         <a href="#zielgruppen" className={styles.more}>{tr("Und vieles mehr…", "And much more…")}</a>
-      </section>
-
-      <section className={styles.audienceSection} id="zielgruppen">
-        <article className={styles.audienceCard}>
-          <div className={styles.audienceImage}>
-            <img src="/navopass-private.svg" alt={tr("Helles Zuhause als Beispiel für private Nutzung", "Bright home illustrating personal use")} />
-          </div>
-          <div className={styles.audienceContent}>
-            <span>{tr("FÜR PRIVATPERSONEN & FAMILIEN", "FOR INDIVIDUALS & FAMILIES")}</span>
-            <h2>{tr("Alles im Blick. Zuhause und unterwegs.", "Stay organised. At home and on the go.")}</h2>
-            <ul>
-              {localizedPrivateBenefits.map((item) => <li key={item}><i>✓</i>{item}</li>)}
-            </ul>
-          </div>
-        </article>
-
-        <article className={styles.audienceCard}>
-          <div className={styles.audienceContent}>
-            <span>{tr("FÜR UNTERNEHMEN, SERVICE- & AUSSENDIENSTTEAMS", "FOR BUSINESSES, SERVICE & FIELD TEAMS")}</span>
-            <h2>{tr("Vom Objektpass bis zum fertigen Einsatzbericht.", "From asset pass to completed service report.")}</h2>
-            <ul>
-              {localizedBusinessBenefits.map((item) => <li key={item}><i>✓</i>{item}</li>)}
-            </ul>
-          </div>
-          <div className={styles.audienceImage}>
-            <img src="/navopass-business.svg" alt={tr("Modernes Büro als Beispiel für geschäftliche Nutzung", "Modern office illustrating business use")} />
-          </div>
-        </article>
       </section>
 
       <section className={styles.stepsSection} id="firmen-service">
@@ -320,7 +317,7 @@ export default async function HomePage() {
           <div><b>{tr("Produkt", "Product")}</b><a href="#so-gehts">{tr("Digitale Pässe", "Digital passes")}</a><a href="#firmen-service">Business</a><Link href="/preise">{tr("Preise", "Pricing")}</Link><Link href="/register">{tr("Kostenlos starten", "Start for free")}</Link></div>
           <div><b>{tr("Ressourcen", "Resources")}</b><Link href="/ratgeber">{tr("Ratgeber", "Guides")}</Link><Link href="/kontakt">{tr("Kontakt & Support", "Contact & support")}</Link><a href="#firmen-service">{tr("Einsatzplanung & Berichte", "Scheduling & reports")}</a><a href="#produkt">QR {tr("Pässe", "passes")}</a></div>
           <div><b>{tr("Unternehmen", "Company")}</b><a href="https://kamilunavo.com">Kamilunavo</a><a href="https://kamilunavo.com/support">Kamilunavo Support</a></div>
-          <div><b>{tr("Rechtliches", "Legal")}</b><Link href="/datenschutz">{tr("Datenschutz", "Privacy")}</Link><Link href="/impressum">{tr("Impressum", "Legal notice")}</Link><Link href="/nutzungsbedingungen">{tr("Nutzungsbedingungen", "Terms of use")}</Link><span>© 2026 Kamilunavo</span></div>
+          <div><b>{tr("Rechtliches", "Legal")}</b><Link href="/datenschutz">{tr("Datenschutz", "Privacy")}</Link><Link href="/impressum">{tr("Impressum", "Legal notice")}</Link><Link href="/nutzungsbedingungen">{tr("Nutzungsbedingungen", "Terms of use")}</Link><Link href="/vertrag-widerrufen">{tr("Vertrag widerrufen", "Withdraw from contract")}</Link><Link href="/vertrag-kuendigen">{tr("Verträge hier kündigen", "Cancel subscription")}</Link><Link href="/konto-loeschen">{tr("Konto löschen", "Delete account")}</Link><span>© 2026 Kamilunavo</span></div>
         </div>
       </footer>
     </main>
