@@ -51,7 +51,7 @@ export default async function WithdrawalPage({ searchParams }: { searchParams: P
                 <input name="companyWebsite" tabIndex={-1} autoComplete="off" />
               </label>
 
-              <p className={styles.formNote}>{en ? "By clicking the button below, you unambiguously declare withdrawal from the contract specified above. You will immediately receive a storable confirmation containing the notice, date, and time." : "Mit dem folgenden Button erklärst du eindeutig den Widerruf des oben bezeichneten Vertrags. Du erhältst anschließend sofort eine speicherbare Eingangsbestätigung mit Inhalt, Datum und Uhrzeit deiner Erklärung."}</p>
+              <p className={styles.formNote}>{en ? "By clicking the button below, you unambiguously declare withdrawal from the contract specified above. You will immediately receive a storable confirmation containing the notice, date, and time." : "Mit dem folgenden Button erklärst du eindeutig den Widerruf des oben bezeichneten Vertrags. Du erhältst anschließend sofort eine speicherbare Eingangsbestätigung mit Inhalt, Datum und Uhrzeit deiner Erklärung."} <a href="/datenschutz">{en?"Privacy information":"Datenschutzhinweise"}</a></p>
               <button className={styles.withdrawSubmit} type="submit">{en ? "Confirm withdrawal" : "Widerruf bestätigen"}</button>
             </form>
           </section>

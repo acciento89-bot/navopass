@@ -25,13 +25,13 @@ export default async function CancellationPage({ searchParams }: { searchParams:
         <article className={styles.legal}>
           <section>
             <h2>{en ? "Cancellation notice" : "Kündigungserklärung"}</h2>
-            <p>{en ? "After submitting, you will immediately receive a confirmation page containing a reference number, the date and time received, and your cancellation details. We will also send the confirmation to the email address provided where technically possible." : "Nach dem Absenden erhältst du sofort eine Bestätigungsseite mit Vorgangsnummer, Datum und Uhrzeit des Eingangs sowie deinen angegebenen Kündigungsdaten. Zusätzlich senden wir die Bestätigung an die angegebene E-Mail-Adresse, soweit der Mailversand technisch erreichbar ist."}</p>
+            <p>{en ? "After submitting, you will immediately receive a confirmation page containing a reference number, the date and time received, and your cancellation details. We will also send the confirmation to the email address provided and record pending delivery for retry if sending fails." : "Nach dem Absenden erhältst du sofort eine Bestätigungsseite mit Vorgangsnummer, Datum und Uhrzeit des Eingangs sowie deinen angegebenen Kündigungsdaten. Zusätzlich senden wir die Bestätigung an die angegebene E-Mail-Adresse, Falls der Versand fehlschlägt, bleibt er zur erneuten Zustellung vorgemerkt."}</p>
             {error && <p className={styles.formError}>{error}</p>}
             <form action={submitCancellationAction} className={styles.cancelForm}>
               <input type="hidden" name="locale" value={en ? "en" : "de"} />
               <label className={styles.field}>{en ? "Contract email address" : "E-Mail-Adresse des Vertrags"}
                 <input name="email" type="email" autoComplete="email" required maxLength={320} />
-                <small>{en ? "This address is used for identification and the electronic cancellation confirmation." : "Diese Adresse dient zugleich deiner Identifikation und der elektronischen Kündigungsbestätigung."}</small>
+                <small>{en ? "This address is used for contract matching and electronic receipt confirmation; no login is required." : "Diese Adresse dient dem Vertragsabgleich und der elektronischen Eingangsbestätigung; eine Anmeldung ist nicht erforderlich."}</small>
               </label>
 
               <label className={styles.field}>{en ? "Contract / plan" : "Vertrag / Tarif"}
@@ -70,7 +70,7 @@ export default async function CancellationPage({ searchParams }: { searchParams:
                 <input name="companyWebsite" tabIndex={-1} autoComplete="off" />
               </label>
 
-              <p className={styles.formNote}>{en ? "Where a Stripe subscription can be matched unambiguously, an ordinary cancellation at the earliest possible date is automatically scheduled for the end of the current billing period. Other requested dates and extraordinary cancellations are recorded and reviewed." : "Eine ordentliche Kündigung zum nächstmöglichen Zeitpunkt wird bei eindeutig zuordenbarem Stripe-Abo automatisch zum Ende des laufenden Abrechnungszeitraums vorgemerkt. Andere gewünschte Beendigungszeitpunkte und außerordentliche Kündigungen werden als Kündigungserklärung mit deinem angegebenen Zeitpunkt erfasst und geprüft."}</p>
+              <p className={styles.formNote}>{en ? "Your cancellation notice is recorded immediately. The contract match and legal consequences are reviewed without delay, independently of the time your notice was received." : "Deine Kündigungserklärung wird sofort erfasst. Vertragszuordnung und Rechtsfolgen werden unverzüglich geprüft, unabhängig vom Zeitpunkt des Eingangs."} <a href="/datenschutz">{en?"Privacy information":"Datenschutzhinweise"}</a></p>
               <button className={styles.cancelSubmit} type="submit">{en ? "Cancel now" : "jetzt kündigen"}</button>
             </form>
           </section>

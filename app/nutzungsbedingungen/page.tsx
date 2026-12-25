@@ -67,7 +67,7 @@ export default async function TermsPage() {
           <section>
             <h2>8. Kündigung und Vertragsverwaltung</h2>
             <p>Angemeldete Nutzer können ihr Abonnement über den in NavoPass verlinkten Stripe-Kundenbereich verwalten. Zusätzlich steht ohne Anmeldung die dauerhaft erreichbare Funktion <Link href="/vertrag-kuendigen">Verträge hier kündigen</Link> zur Verfügung.</p>
-            <p>Eine ordentliche Kündigung zum nächstmöglichen Zeitpunkt wird bei eindeutig zuordenbarem Stripe-Abonnement automatisiert zum Ende des laufenden Abrechnungszeitraums vorgemerkt. Kündigungen mit einem anderen gewünschten Beendigungszeitpunkt sowie außerordentliche Kündigungen werden mit Inhalt, Datum und Uhrzeit erfasst und entsprechend den gesetzlichen und vertraglichen Voraussetzungen bearbeitet. Der Eingang wird elektronisch bestätigt.</p>
+            <p>Kündigungserklärungen über die öffentliche Funktion werden mit Inhalt und Eingangszeitpunkt gespeichert und unmittelbar bestätigt. Kamilunavo prüft die Vertragszuordnung und den gewünschten Beendigungszeitpunkt unverzüglich. Die Prüfung verändert weder den Eingangszeitpunkt noch die gesetzlichen Wirkungen einer wirksamen Kündigung.</p>
           </section>
 
           <section>

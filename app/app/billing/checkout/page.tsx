@@ -53,7 +53,7 @@ export default async function BillingCheckoutPage({ searchParams }: { searchPara
 
         <article className="panel settings-panel">
           <div className="panel-title"><div><span className="eyebrow">Vertragspartner</span><h2>Kamilunavo</h2></div><span className="settings-icon">DE</span></div>
-          <p className="muted">Piotr Kaminski – Kamilunavo<br />Otto-Braun-Straße 14<br />40595 Düsseldorf<br />Deutschland</p>
+          <p className="muted">Piotr Kaminski – Kamilunavo<br />Otto-Braun-Straße 14<br />40595 Düsseldorf<br />Deutschland<br /><a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a></p>
           <p className="muted">Die Zahlung wird im nächsten Schritt über Stripe abgewickelt. Stripe fragt die Rechnungsadresse ab, damit die Abo-Rechnung vollständig erstellt werden kann. Die angezeigte Gesamtsumme muss dieser Tarifauswahl entsprechen; NavoPass prüft die konfigurierte Stripe-Price-ID zusätzlich serverseitig.</p>
         </article>
 

@@ -48,6 +48,7 @@ export const BILLING_SCHEMA_STATEMENTS = [
     confirmation_sent_at timestamptz,
     support_notified_at timestamptz
   )`,
+  `ALTER TABLE cancellation_requests ADD COLUMN IF NOT EXISTS notice_locale text NOT NULL DEFAULT 'de' CHECK (notice_locale IN ('de','en'))`,
   `CREATE INDEX IF NOT EXISTS cancellation_requests_email_idx ON cancellation_requests(lower(email), requested_at DESC)`,
   `CREATE INDEX IF NOT EXISTS cancellation_requests_status_idx ON cancellation_requests(processing_status, requested_at)`,
   `CREATE TABLE IF NOT EXISTS withdrawal_requests (
@@ -64,6 +65,7 @@ export const BILLING_SCHEMA_STATEMENTS = [
     confirmation_sent_at timestamptz,
     support_notified_at timestamptz
   )`,
+  `ALTER TABLE withdrawal_requests ADD COLUMN IF NOT EXISTS notice_locale text NOT NULL DEFAULT 'de' CHECK (notice_locale IN ('de','en'))`,
   `CREATE INDEX IF NOT EXISTS withdrawal_requests_email_idx ON withdrawal_requests(lower(email), requested_at DESC)`,
   `CREATE INDEX IF NOT EXISTS withdrawal_requests_status_idx ON withdrawal_requests(processing_status, requested_at)`,
 ] as const;
