@@ -47,3 +47,11 @@ test('sitemap smoke rejects query, fragment and noncanonical root before fetchin
     }), /sitemap exact URL/i);
   }
 });
+
+test('homepage uses the exact bare-origin canonical rendered by Next 16.4.5', () => {
+  const homepage = '<html lang="de"><head><title>NavoPass – digitaler Objektpass mit QR-Code</title><link rel="canonical" href="https://navopass.de"><meta name="description" content="Geräte, Anlagen, Fahrzeuge und Dokumente in digitalen Objektpässen organisieren – mit QR-Code, Wartungshistorie, Fristen und Serviceberichten."></head><body></body></html>';
+  assert.equal(checkRenderedSeo(homepage, '/', 'de').title, 'NavoPass – digitaler Objektpass mit QR-Code');
+  for (const suffix of ['?lang=de', '#start', '/kontakt']) {
+    assert.throws(() => checkRenderedSeo(homepage.replace('href="https://navopass.de"', `href="https://navopass.de${suffix}"`), '/', 'de'), /canonical/i);
+  }
+});

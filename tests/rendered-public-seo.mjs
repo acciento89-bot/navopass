@@ -59,7 +59,8 @@ export function checkRenderedSeo(html, route, locale, xRobotsTag = '') {
   assert.ok(head, `${label}: missing rendered head`);
   assert.equal(only(tags(document, 'html').map(x => x.lang), `${label}: lang`), locale);
   const canonicals = (text) => tags(text, 'link').filter(x => x.rel?.toLowerCase().split(/\s+/).includes('canonical')).map(x => x.href);
-  const canonical = `${origin}${route}`;
+  // Next resolves a root URL without a query to its bare origin.
+  const canonical = route === '/' ? origin : `${origin}${route}`;
   assert.equal(only(canonicals(document), `${label}: document canonical`), canonical, `${label}: incorrect document canonical`);
   assert.equal(only(canonicals(head), `${label}: head canonical`), canonical, `${label}: incorrect head canonical`);
   assert.ok(!tags(document, 'link').some(x => x.rel?.toLowerCase().split(/\s+/).includes('alternate') && x.hreflang), `${label}: unexpected alternate language URL`);
