@@ -1,5 +1,6 @@
 import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { NavoPassContactForm } from "@/components/navopass-contact-form";
 import { PublicShell } from "@/components/public-shell";
@@ -7,10 +8,9 @@ import styles from "@/app/public-pages.module.css";
 import { EnglishImprint } from "@/components/legal-english";
 import { getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Impressum",
-  description: "Impressum und Anbieterkennzeichnung für NavoPass.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/impressum", await getLocale());
+}
 
 export default async function ImprintPage() {
   if (await getLocale() === "en") return <EnglishImprint />;
