@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { PublicShell } from "@/components/public-shell";
 import styles from "@/app/public-pages.module.css";
 import { getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "NavoPass-Konto löschen",
-  description: "So löschst du dein NavoPass-Konto und die zugehörigen persönlichen Daten.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/konto-loeschen", await getLocale());
+}
 
 export default async function DeleteAccountPage() {
   const locale = await getLocale();

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import pg from "pg";
+import { assertRenderedPublicSeo } from "./rendered-public-seo.mjs";
 
 const { Client } = pg;
 const base = process.env.APP_URL || "http://127.0.0.1:3000";
@@ -48,6 +49,8 @@ const englishPricingResponse = await page("/preise", { headers: { cookie: "navop
 assert.equal(englishPricingResponse.status, 200, "English pricing should return 200");
 const englishPricing = await englishPricingResponse.text();
 assert.match(englishPricing, /small-business regulation/, "pricing must provide the English VAT notice");
+
+await assertRenderedPublicSeo(page);
 
 const anonymousApp = await page("/app");
 assert.ok(anonymousApp.status >= 300 && anonymousApp.status < 400, "anonymous /app should redirect");

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { PublicShell } from "@/components/public-shell";
 import styles from "@/app/public-pages.module.css";
 import { EnglishTerms } from "@/components/legal-english";
 import { getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Nutzungsbedingungen",
-  description: "Nutzungsbedingungen für den digitalen Dienst NavoPass.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/nutzungsbedingungen", await getLocale());
+}
 
 export default async function TermsPage() {
   if (await getLocale() === "en") return <EnglishTerms />;

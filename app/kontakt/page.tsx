@@ -1,14 +1,14 @@
 import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { NavoPassContactForm } from "@/components/navopass-contact-form";
 import { PublicShell } from "@/components/public-shell";
 import styles from "@/app/public-pages.module.css";
 import { getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Kontakt",
-  description: "Kontakt und Support für NavoPass.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/kontakt", await getLocale());
+}
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const { sent, error } = await searchParams;

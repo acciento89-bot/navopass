@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { PublicShell } from "@/components/public-shell";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,10 +10,9 @@ import { isStripeCheckoutConfigured } from "@/lib/stripe";
 import { getLocale, type Locale } from "@/lib/i18n";
 import styles from "@/app/public-pages.module.css";
 
-export const metadata: Metadata = {
-  title: "Preise",
-  description: "NavoPass Preise für Free, Plus, Family und Business – vom digitalen Objektpass bis zur Einsatzplanung für Unternehmen.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/preise", await getLocale());
+}
 
 const order: Plan[] = ["FREE", "PLUS", "FAMILY", "BUSINESS"];
 

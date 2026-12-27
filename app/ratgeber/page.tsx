@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { PublicShell } from "@/components/public-shell";
 import { getLocale } from "@/lib/i18n";
 import { seoGuides } from "@/lib/seo-guides";
 import styles from "./ratgeber.module.css";
 
-export const metadata: Metadata = {
-  title: "Ratgeber für digitale Objekt- und Servicepässe",
-  description: "Praxiswissen zu digitalen Objektpässen, QR-Code-Inventar, Wartungsplanung und digitalen Serviceberichten.",
-  alternates: { canonical: "/ratgeber" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicPageMetadata("/ratgeber", await getLocale());
+}
 
 export default async function GuidesPage() {
   const locale = await getLocale();
