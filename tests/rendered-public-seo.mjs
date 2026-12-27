@@ -19,9 +19,12 @@ function decode(value) {
   });
 }
 function attrs(tag) {
-  const result = {};
-  for (const match of tag.matchAll(/\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
-    result[match[1].toLowerCase()] = decode(match[2] ?? match[3] ?? match[4]);
+  const result = Object.create(null);
+  const relevant = new Set(['lang', 'rel', 'href', 'hreflang', 'name', 'property', 'content']);
+  for (const match of tag.matchAll(/\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+    const key = match[1].toLowerCase();
+    assert.ok(!relevant.has(key) || !Object.hasOwn(result, key), `duplicate relevant HTML attribute: ${key}`);
+    if (!Object.hasOwn(result, key)) result[key] = decode(match[2] ?? match[3] ?? match[4] ?? '');
   }
   return result;
 }
@@ -49,7 +52,7 @@ function expected(route, locale) {
 
 // Parse the server-rendered head only, not text serialized into Flight/script payloads
 // or SVG titles from the body. Canonicals are additionally counted across the document.
-export function checkRenderedSeo(html, route, locale) {
+export function checkRenderedSeo(html, route, locale, xRobotsTag = '') {
   const label = `${locale} ${route}`;
   const document = html.replace(/<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   const head = document.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1];
@@ -62,6 +65,13 @@ export function checkRenderedSeo(html, route, locale) {
   assert.ok(!tags(document, 'link').some(x => x.rel?.toLowerCase().split(/\s+/).includes('alternate') && x.hreflang), `${label}: unexpected alternate language URL`);
   const title = only([...head.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)].map(x => decode(x[1])), `${label}: title`);
   const meta = tags(head, 'meta');
+  const indexingSuppressed = /(?:^|[\s,:;])(?:noindex|none)(?=$|[\s,:;])/i;
+  assert.ok(!indexingSuppressed.test(xRobotsTag ?? ''), `${label}: X-Robots-Tag noindex or none`);
+  for (const { name, content } of tags(document, 'meta')) {
+    if (/^(?:robots|[a-z0-9_-]*bot(?:[-_][a-z0-9_-]+)?)$/i.test(name ?? '')) {
+      assert.ok(!indexingSuppressed.test(content ?? ''), `${label}: robots meta noindex or none`);
+    }
+  }
   const value = (type, key) => only(meta.filter(x => x[type]?.toLowerCase() === key).map(x => x.content), `${label}: ${key}`);
   const description = value('name', 'description');
   const reference = expected(route, locale);
@@ -84,8 +94,9 @@ export async function assertRenderedPublicSeo(page) {
   const sitemap = await page('/sitemap.xml');
   assert.equal(sitemap.status, 200);
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(x => decode(x[1]));
-  assert.deepEqual(urls.map(url => new URL(url).pathname).sort(), [...routes].sort());
-  assert.ok(urls.every(url => new URL(url).origin === origin));
+  // The actual sitemap source uses the bare origin for its root entry. All
+  // other entries must equal the complete URL string (no query or fragment).
+  assert.deepEqual(urls.sort(), routes.map(route => route === '/' ? origin : `${origin}${route}`).sort(), 'sitemap exact URL strings');
   const previous = new Map();
   for (const locale of ['de', 'en']) {
     const titles = new Set(), descriptions = new Set();
@@ -96,7 +107,7 @@ export async function assertRenderedPublicSeo(page) {
       const response = await page(route, { headers: { 'User-Agent': 'Twitterbot/1.0', 'CF-IPCountry': 'DE', cookie: `navopass_locale=${locale}; navopass_country=DE` }, signal: AbortSignal.timeout(15000) });
       assert.equal(response.status, 200, `${locale} ${route}`);
       assert.equal(response.headers.get('content-language'), locale, `${locale} ${route}: response locale`);
-      const metadata = checkRenderedSeo(await response.text(), route, locale);
+      const metadata = checkRenderedSeo(await response.text(), route, locale, response.headers.get('x-robots-tag'));
       assert.ok(!titles.has(metadata.title), `${locale}: duplicate page title ${route}`);
       assert.ok(!descriptions.has(metadata.description), `${locale}: duplicate page description ${route}`);
       titles.add(metadata.title); descriptions.add(metadata.description);
